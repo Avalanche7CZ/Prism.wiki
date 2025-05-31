@@ -1,0 +1,111 @@
+# Prism Plugin Command Wiki
+
+## Introduction
+Welcome to the Prism Plugin Command Wiki. Prism is a powerful tool for logging and managing game events on your Minecraft server. This guide will help you understand and use its commands effectively.
+
+**General Command Syntax:**
+Most Prism commands follow a structure like:
+`/prism <sub-command> [parameters...]`
+
+**Permissions:**
+Using Prism commands typically requires specific permissions. These are usually structured like `prism.lookup`, `prism.rollback`, `prism.wand`, etc. Please refer to your server's permission plugin configuration for the exact permission nodes assigned to different user groups or roles.
+
+---
+
+## Main Commands
+
+### 1. `/prism`
+This is the primary command for interacting with the Prism plugin. It has various sub-commands to perform lookups, rollbacks, previews, and other administrative tasks.
+
+#### Sub-commands:
+
+##### **`/prism lookup (l, i)`**
+* **Syntax:** `/prism l [parameters...]`
+* **Alias:** `/prism i [parameters...]`
+* **Description:** Searches the Prism database for logged events based on the criteria you provide. This is the main command for investigating past actions.
+* **Parameters:**
+    * `p:<player>` or `player:<player>`: Specify one or more player names.
+    * `a:<action>` or `action:<action>`: Filter by specific action types (e.g., `block-break`, `chest-access`, `player-kill`).
+    * `r:<radius>` or `radius:<radius>`: Define a radius for the search. Can be a number (e.g., `r:10`), `r:we` (WorldEdit selection), or `r:global`.
+    * `t:<time>` or `since:<time>` or `time:<time>`: Specify a time frame relative to now (e.g., `t:5m` for 5 minutes, `t:2h` for 2 hours, `t:1d` for 1 day).
+    * `before:<time>`: Look for events that occurred before a specific time period ago (e.g., `before:1d`).
+    * `w:<world>` or `world:<world>`: Specify the world(s) to search in.
+    * `bl:<block>` or `block:<block>`: Filter by specific block types (ID or name).
+    * `e:<entity>` or `entity:<entity>`: Filter by specific entity types.
+    * `k:<keyword>` or `keyword:<keyword>`: Search for keywords in logged data (e.g., chat messages, sign text).
+    * `coords:x,y,z`: Specify coordinates to search around.
+    * `near [radius]`: A shortcut to lookup actions near your current location or specified coordinates.
+    * Flags (`-f`): Use flags to modify lookup behavior (e.g., `-extended` for more details, `-noblock`).
+* **Example:** `/prism l p:PlayerName t:1h a:block-break r:10` - Shows all blocks broken by "PlayerName" within a 10-block radius in the last hour.
+
+##### **`/prism rollback (rb)`**
+* **Syntax:** `/prism rb [parameters...]`
+* **Description:** Reverts actions that match the specified parameters. This is a powerful command and should be used with caution.
+* **Parameters:** Uses the same parameters as `/prism lookup`.
+* **Example:** `/prism rb p:Griefer t:30m a:block-place,explosion r:global` - Rolls back all blocks placed and explosions caused by "Griefer" globally in the last 30 minutes.
+* **Important:** Always consider using `/prism preview` before a significant rollback.
+
+##### **`/prism restore (rs)`**
+* **Syntax:** `/prism rs [parameters...]`
+* **Description:** Re-applies actions that were previously rolled back or undone, matching the specified parameters. This is the opposite of a rollback.
+* **Parameters:** Uses the same parameters as `/prism lookup`.
+* **Example:** `/prism rs p:Victim t:2d a:block-break r:we` - Restores blocks broken by "Victim" within the current WorldEdit selection over the last 2 days.
+* **Important:** Use with caution, as this also modifies the world.
+
+##### **`/prism preview (pv)`**
+* **Syntax:** `/prism pv [parameters...]`
+* **Description:** Shows a temporary, visual preview of what a rollback or restore operation would do, without actually making any changes to the world. The changes are only visible to the player who executed the command.
+* **Parameters:** Uses the same parameters as `/prism lookup`.
+* **Example:** `/prism pv p:Suspect t:6h a:tnt-explode r:50 coords:100,64,250` - Previews the rollback of TNT explosions by "Suspect" within a 50-block radius of coordinates 100,64,250 in the last 6 hours.
+
+##### **`/prism apply`**
+* **Syntax:** `/prism apply`
+* **Description:** Confirms and applies the changes shown in an active preview session (`/prism pv`).
+* **Example:** After running `/prism pv ...` and verifying the preview, use `/prism apply` to make the changes permanent.
+
+##### **`/prism cancel`**
+* **Syntax:** `/prism cancel`
+* **Description:** Cancels an active preview session without applying any changes.
+* **Example:** If you run `/prism pv ...` and decide not to proceed, use `/prism cancel`.
+
+##### **`/prism wand`**
+* **Syntax:** `/prism wand`
+* **Description:** Toggles the Prism inspection wand. The item used as a wand is configurable (often a stick or another common tool).
+    * **Left-click a block:** Shows the history of that specific block.
+    * **Right-click a block:** Shows the history of the block face you clicked (useful for adjacent changes).
+* **Example:** `/prism wand` - Equip the wand, then click on blocks to inspect.
+
+##### **`/prism near [radius]`**
+* **Syntax:** `/prism near [radius]`
+* **Description:** A convenient shortcut for `/prism lookup` centered on your current location.
+* **Parameters:**
+    * `[radius]` (optional): The radius around you to search. Defaults to a configured value if not specified.
+* **Example:** `/prism near 5` - Looks up actions within a 5-block radius of your current position.
+
+##### **`/prism params`**
+* **Syntax:** `/prism params`
+* **Description:** Displays a list of all available parameters, their aliases, and a brief description of what they do. Useful for discovering all filtering options.
+* **Example:** `/prism params`
+
+##### **`/prism purge <time_period>`**
+* **Syntax:** `/prism purge <time_period>`
+* **Description:** Manually initiates a purge of database records older than the specified time period (e.g., `30d` for 30 days, `6m` for 6 months). This requires specific permissions and depends on the server's purge configuration.
+* **Example:** `/prism purge 90d`
+* **Caution:** This action permanently deletes data from the database and cannot be undone.
+
+##### **`/prism reload`**
+* **Syntax:** `/prism reload`
+* **Description:** Reloads the Prism plugin's configuration files. This is useful if you've made changes to `config.yml` or other Prism configuration files and want to apply them without restarting the server.
+* **Example:** `/prism reload`
+
+##### **`/prism status`**
+* **Syntax:** `/prism status`
+* **Description:** Shows information about the current operational status of the Prism plugin, which might include database connection status, queue size for pending writes, and version information.
+* **Example:** `/prism status`
+
+##### **`/prism ?` or `/prism help [sub-command]`**
+* **Syntax:** `/prism ?` or `/prism help [sub-command]`
+* **Description:** Provides help and usage information for Prism commands. Using `/prism ?` lists available sub-commands. Using `/prism help <sub-command>` gives more detailed help for that specific sub-command.
+* **Example:** `/prism ?` or `/prism help lookup`
+
+---
